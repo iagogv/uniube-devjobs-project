@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../services/api';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -13,13 +14,16 @@ export default function Login() {
     e.preventDefault();
     setErro('');
 
-    // Por enquanto, mock — na proxima aula conectaremos à API
-    if (email === 'contato@technova.com' && senha === '123456') {
-      login({ id: 1, nome: 'TechNova Ltda', email }, 'token-mock');
+    try {
+      const data = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, senha }),
+      });
+      login(data.empresa, data.token);
       navigate('/dashboard');
-      return;
+    } catch (err) {
+      setErro(err.message);
     }
-    setErro('Email ou senha inválidos');
   }
 
   return (
